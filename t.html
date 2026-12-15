@@ -742,6 +742,7 @@ html body #menu.street .sWall::before{left:40%;width:22%}
 <style id="mhide">html body #menu.street.hide,html body #menu.hide{display:none!important}</style>
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Strike Shōnen"><meta name="apple-mobile-web-app-capable" content="yes"><meta property="og:title" content="Strike Shōnen"><meta property="og:image" content="icon-512.png">
 <style id="m3css">
+html body #menu.street.m3 .smenu{overflow-x:hidden!important}
 #daily{display:block!important;background:linear-gradient(135deg,rgba(255,224,0,.16),rgba(255,46,136,.14));border:2px solid #ffe000;border-radius:8px;padding:8px 10px;color:#f4f1e8;box-shadow:4px 4px 0 #ff2e88}
 #daily .lab{display:block;font:400 18px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;color:#ffe000;margin-bottom:4px}
 #daily b{display:block;font:700 15px/1.15 'Barlow Condensed',sans-serif}
@@ -1498,7 +1499,10 @@ const cdist=(a,b)=>{const p=parseInt(a.slice(1),16),q=parseInt(b.slice(1),16);re
 const lumH=v=>{const n=parseInt(v.slice(1),16);return ((n>>16)*0.3+((n>>8)&255)*0.59+(n&255)*0.11)/255;};
 function setNations(n0,n1,k1bonus=0){if(!NAT[n0])n0=NATIONS[0].id;if(!NAT[n1]||n1===n0)n1=(NATIONS.find(n=>n.id!==n0)||NATIONS[0]).id;const A=NAT[n0],B=NAT[n1];const hc=lumH(A.c)<0.16&&lumH(A.c2)>lumH(A.c)?A.c2:A.c,hc2=hc===A.c?A.c2:A.c;
   const cand=[B.c,B.c2,...(B.f||[]).filter(x=>typeof x==='string'&&x[0]==='#'),'#f4f4f4','#ffd23f','#22c8ff','#39e07a','#ff7a1a'];let bc=cand.find(x=>x.length===7&&cdist(hc,x)>=170&&lumH(x)>0.2&&lumH(x)<0.8)||cand.find(x=>x.length===7&&cdist(hc,x)>=170&&lumH(x)>0.2)||'#f4f4f4';const bc2=bc===B.c?B.c2:B.c;
-  const hx_=c=>lumH(c)>0.78?0xaab3c2:parseInt(c.slice(1),16);TEAMS[0]={name:A.name,c:hc,c2:hc2,hex:hx_(hc),css:hc,nat:A.id,k:A.k};TEAMS[1]={name:B.name,c:bc,c2:bc2,hex:hx_(bc),css:bc,nat:B.id,k:B.k+k1bonus};
+  const sat_=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx?(mx-mn)/mx:0;};
+  const vivid=(N,c,avoid)=>{if(lumH(c)<=0.78)return c;const cs=[N.c2,...(N.f||[]).filter(x=>typeof x==='string'&&x[0]==='#')].filter(x=>x.length===7&&lumH(x)>0.12&&lumH(x)<0.8&&sat_(x)>0.35&&(!avoid||cdist(avoid,x)>=150));cs.sort((p,q)=>sat_(q)-sat_(p));return cs[0]||'#8a94a8';};
+  let hcv=vivid(A,hc,null),bcv=vivid(B,bc,hcv);if(cdist(hcv,bcv)<150&&hcv!==hc)hcv=vivid(A,hc,bcv);
+  TEAMS[0]={name:A.name,c:hcv,c2:hc2,hex:parseInt(hcv.slice(1),16),css:hcv,nat:A.id,k:A.k};TEAMS[1]={name:B.name,c:bcv,c2:bc2,hex:parseInt(bcv.slice(1),16),css:bcv,nat:B.id,k:B.k+k1bonus};
   for(let t=0;t<2;t++){const x=FLAGC[t].getContext('2d');drawFlag(x,96,64,NAT[TEAMS[t].nat]);FLAGTEX[t].needsUpdate=true;
     if(typeof GEO!=='undefined'&&GEO[t]){buildTeamGeo(t);for(const a of ath)if(a.team===t)setLook(a,a.ch.id);}
     const lum=v=>{const n=parseInt(v.slice(1),16);return ((n>>16)*0.3+((n>>8)&255)*0.59+(n&255)*0.11)/255;};
