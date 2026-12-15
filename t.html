@@ -3110,7 +3110,7 @@ function robotGeo(d){const g=new THREE.BufferGeometry(),n=d.n,q=new Uint16Array(
   g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(b64u8(d.si)),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(W,4));
   const ib=b64u8(d.i).buffer;g.setIndex(new THREE.BufferAttribute(d.i32?new Uint32Array(ib):new Uint16Array(ib),1));g.computeBoundingSphere();return g;}
 const ROBOT_LOADING={};
-function loadRobot(ch){if((typeof RIGGED!=='undefined'&&RIGGED[ch.id])||!GLBJ[ch.id]||typeof fetch!=='function'||ROBOT_LOADING[ch.id])return;ROBOT_LOADING[ch.id]=1;
+function loadRobot(ch){if(/^(vk_|kage$|volt$|brick$|kaiju$|mochi$|neko$|orbit$|sakura$|gear$|titan$|viper$|frost$|djboom$|guardian$|fortress$|aegis$)/.test(ch.id)||!GLBJ[ch.id]||typeof fetch!=='function'||ROBOT_LOADING[ch.id])return;ROBOT_LOADING[ch.id]=1;
   fetch('robots/'+ch.id+'.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const g=robotGeo(d);
     new THREE.TextureLoader().load('robots/'+ch.id+'.jpg',tex=>{try{tex.flipY=false;tex.encoding=THREE.LinearEncoding;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;
       const mat=new THREE.MeshToonMaterial({map:tex,color:0xffffff,gradientMap:grad,skinning:true});GLBR[ch.id]={g,mat,J:GLBJ[ch.id],id:ch.id,gk:!!ch.gkOnly};for(const a of ath)if(a.ch.id===ch.id)glbAttach(a);}catch(e){console.warn('robot',ch.id,e);}});}).catch(e=>console.warn('robot',ch.id,e));}
